@@ -416,7 +416,9 @@ int LataDB::read_data2_fort21_( LataDataFile& f,
                               {
                                 int nc=k+nz*(j+ny*i);
                                 int cz= k+(nzf)*(j+nyf*i);
-                                (*data)(nc,dir)= (V_tab[dir](cz,0)+V_tab[dir](cz+1,0))*demi;
+                                // opposite face of the cell along dir (faces are stored k fastest, then j, then i)
+                                int cz1= cz+(dir==2 ? 1 : (dir==1 ? nzf : nzf*nyf));
+                                (*data)(nc,dir)= (V_tab[dir](cz,0)+V_tab[dir](cz1,0))*demi;
                               }
                       }
                   }
@@ -437,8 +439,9 @@ int LataDB::read_data2_fort21_( LataDataFile& f,
                                   int nzf=nz+(dir==2);
                                   int nyf=ny+(dir==1)*(mesh.cylindrical_==false);
                                   int cz= k+(nzf)*(j+nyf*i);
-                                  int cz1=cz+1;
-                                  if ((dir==1) && j==mesh.ny_-1) cz1=0; // v 2Pi = v 0
+                                  // opposite face of the cell along dir (faces are stored k fastest, then j, then i)
+                                  int cz1= cz+(dir==2 ? 1 : (dir==1 ? nzf : nzf*nyf));
+                                  if ((dir==1) && j==mesh.ny_-1) cz1=k+nzf*(nyf*i); // v 2Pi = v 0
                                   (*data)(nc,dir)= (V_tab[dir](cz,0)+V_tab[dir](cz1,0))*demi;
                                 }
                               auto vr=(*data)(nc,0);
